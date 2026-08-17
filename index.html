@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happiest Birthday Deepa ✨</title>
+    
+    <!-- Royal & Aesthetic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff4e79;
+            --accent: #ff758c;
+            --gold: #ffd700;
+            --bg: #06040d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 3D Realtime Particle Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* FULLSCREEN LOCK GATEWAY - SABSE PEHLE YEHI DIKHEGA */
+        #lock-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle, #1a0f2e 0%, #06040d 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+            text-align: center;
+            padding: 20px;
+        }
+
+        .lock-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(255, 215, 0, 0.35);
+            padding: 45px 25px;
+            border-radius: 30px;
+            backdrop-filter: blur(30px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 0 20px rgba(255,117,140,0.2);
+            max-width: 380px;
+            width: 100%;
+            transition: transform 0.2s ease;
+        }
+
+        .lock-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .lock-card p {
+            font-size: 0.9rem;
+            color: #ddd;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+        }
+
+        /* Passcode Input */
+        .pass-input {
+            width: 85%;
+            padding: 15px 20px;
+            border-radius: 35px;
+            border: 1.5px solid rgba(255, 215, 0, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 1.4rem;
+            letter-spacing: 8px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            box-shadow: inset 0 0 15px rgba(255, 78, 121, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .pass-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 25px rgba(255, 78, 121, 0.6);
+        }
+
+        #error-msg {
+            color: #ff4e79;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: none;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .enter-btn {
+            background: linear-gradient(45deg, var(--primary), var(--gold));
+            color: #fff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 78, 121, 0.5);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.6);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* MAIN CONTENT */
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+            padding: 40px 15px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(45deg, #ff758c, #ffd700, #ff4e79);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(255, 78, 121, 0.5);
+        }
+
+        header p {
+            font-family: 'Cinzel', serif;
+            color: #bbb;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        /* 3D Navigation Hub Cards */
+        .grid-3d {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            perspective: 1000px;
+        }
+
+        .card-3d {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 35px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+        }
+
+        .card-3d:hover {
+            transform: translateY(-12px) rotateX(8deg) rotateY(-8deg) scale(1.04);
+            border-color: var(--accent);
+            box-shadow: 0 20px 45px rgba(255, 78, 121, 0.4);
+        }
+
+        .card-3d i {
+            font-size: 2.8rem;
+            color: var(--gold);
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 0 12px var(--gold));
+        }
+
+        .card-3d h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #fff;
+        }
+
+        /* Dynamic Fullscreen Page Views */
+        .page-view {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(6, 4, 13, 0.97);
+            backdrop-filter: blur(25px);
+            z-index: 10;
+            padding: 30px 15px;
+            overflow-y: auto;
+            animation: pageIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: scale(0.9) rotateX(-15deg); }
+            to { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+
+        .back-btn {
+            position: sticky;
+            top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white; text-decoration: none;
+            border-radius: 30px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            box-shadow: 0 8px 20px rgba(255, 78, 121, 0.4);
+            cursor: pointer;
+            z-index: 20;
+            border: none;
+        }
+
+        /* 3D Round Carousel */
+        .carousel-scene {
+            width: 100%;
+            height: 480px;
+            perspective: 1100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .carousel-3d {
+            width: 150px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: autoRotate 25s infinite linear;
+        }
+
+        .carousel-3d:hover {
+            animation-play-state: paused;
+        }
+
+        .carousel-item {
+            position: absolute;
+            width: 150px;
+            height: 200px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 15px rgba(255,215,0,0.3);
+            cursor: pointer;
+            background: #111;
+            transition: transform 0.4s ease, border-color 0.4s;
+        }
+
+        .carousel-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(255, 78, 121, 0.8);
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 15 Photos Math */
+        .carousel-item:nth-child(1)  { transform: rotateY(0deg) translateZ(380px); }
+        .carousel-item:nth-child(2)  { transform: rotateY(24deg) translateZ(380px); }
+        .carousel-item:nth-child(3)  { transform: rotateY(48deg) translateZ(380px); }
+        .carousel-item:nth-child(4)  { transform: rotateY(72deg) translateZ(380px); }
+        .carousel-item:nth-child(5)  { transform: rotateY(96deg) translateZ(380px); }
+        .carousel-item:nth-child(6)  { transform: rotateY(120deg) translateZ(380px); }
+        .carousel-item:nth-child(7)  { transform: rotateY(144deg) translateZ(380px); }
+        .carousel-item:nth-child(8)  { transform: rotateY(168deg) translateZ(380px); }
+        .carousel-item:nth-child(9)  { transform: rotateY(192deg) translateZ(380px); }
+        .carousel-item:nth-child(10) { transform: rotateY(216deg) translateZ(380px); }
+        .carousel-item:nth-child(11) { transform: rotateY(240deg) translateZ(380px); }
+        .carousel-item:nth-child(12) { transform: rotateY(264deg) translateZ(380px); }
+        .carousel-item:nth-child(13) { transform: rotateY(288deg) translateZ(380px); }
+        .carousel-item:nth-child(14) { transform: rotateY(312deg) translateZ(380px); }
+        .carousel-item:nth-child(15) { transform: rotateY(336deg) translateZ(380px); }
+
+        @keyframes autoRotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Lightbox Zoom */
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.92);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 40px rgba(255,78,121,0.6);
+        }
+
+        /* Video Full Screen Setup */
+        .video-container {
+            max-width: 100%;
+            width: 100%;
+            height: 75vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 40px rgba(255, 78, 121, 0.4);
+            background: #000;
+        }
+
+        video { width: 100%; height: 100%; object-fit: contain; }
+
+        /* REAL 3D GLASS MESSAGE CARD */
+        .message-card-3d {
+            max-width: 650px;
+            margin: 30px auto;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            padding: 40px 25px;
+            border-radius: 30px;
+            border: 1.5px solid rgba(255, 215, 0, 0.35);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 20px rgba(255, 117, 140, 0.15),
+                        0 0 30px rgba(255, 78, 121, 0.2);
+            backdrop-filter: blur(25px);
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(2deg);
+        }
+
+        .message-card-3d h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .message-card-3d p {
+            font-size: 1rem;
+            color: #e2e2e2;
+            line-height: 2;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ffd700, #ff758c, transparent);
+            margin: 25px 0;
+            border: none;
+            box-shadow: 0 0 10px #ffd700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOCK SCREEN DIALOG (SABSE PEHLE YEHI KHULEGA) -->
+    <div id="lock-overlay">
+        <div class="lock-card" id="lock-card">
+            <i class="fa-solid fa-lock" style="font-size: 2.8rem; color: var(--gold); margin-bottom: 15px; filter: drop-shadow(0 0 12px var(--gold));"></i>
+            <h2>DEEPA ✨</h2>
+            <p>Enter the 4-digit passcode to unlock your special birthday surprise</p>
+            
+            <input type="password" id="pass-code" class="pass-input" maxlength="4" placeholder="••••" inputmode="numeric" autofocus>
+            <div id="error-msg"><i class="fa-solid fa-circle-exclamation"></i> Incorrect Passcode! Try again ❤️</div>
+            
+            <br>
+            <button class="enter-btn" onclick="checkPassword()">
+                <i class="fa-solid fa-key"></i> UNLOCK
+            </button>
+        </div>
+    </div>
+
+    <!-- DIRECT ONLINE BACKGROUND MUSIC -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-ambient-111369.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- 3D Realtime Falling Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="main-wrapper">
+        <header>
+            <h1>Happiest Birthday Deepa ✨</h1>
+            <p>A Special 3D World Designed Just For You</p>
+        </header>
+
+        <!-- 3D Navigation Hub -->
+        <div class="grid-3d">
+            <div class="card-3d" onclick="showPage('video-page')">
+                <i class="fa-solid fa-film"></i>
+                <h3>Our Memory</h3>
+            </div>
+            <div class="card-3d" onclick="showPage('photos-page')">
+                <i class="fa-solid fa-images"></i>
+                <h3>Good Old Days</h3>
+            </div>
+            <div class="card-3d" onclick="showPage('letter-page')">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <h3>Special Note</h3>
+            </div>
+            <div class="card-3d" onclick="showPage('cake-page')">
+                <i class="fa-solid fa-cake-candles"></i>
+                <h3>Celebration</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 1: Video (Full Screen Setup) -->
+    <div id="video-page" class="page-view" style="background: #000;">
+        <button class="back-btn" onclick="closeVideoPage()"><i class="fa-solid fa-arrow-left"></i> Close Video</button>
+        <div class="video-container">
+            <video id="my-video" controls playsinline>
+                <source src="video.mp4" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <!-- Page 2: 3D Round Rotating Carousel -->
+    <div id="photos-page" class="page-view">
+        <button class="back-btn" onclick="closePages()"><i class="fa-solid fa-arrow-left"></i> Home</button>
+        <h2 style="text-align: center; margin-top: 15px; font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--gold);">3D Round Memories</h2>
+        <p style="text-align: center; color: #bbb; font-size: 0.85rem; letter-spacing: 1px; margin-top: 5px;">(Tap any photo to expand)</p>
+        
+        <div class="carousel-scene">
+            <div class="carousel-3d">
+                <div class="carousel-item" onclick="zoomImg('pic1.jpg')"><img src="pic1.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic2.jpg')"><img src="pic2.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic3.jpg')"><img src="pic3.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic4.jpg')"><img src="pic4.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic5.jpg')"><img src="pic5.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic6.jpg')"><img src="pic6.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic7.jpg')"><img src="pic7.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic8.jpg')"><img src="pic8.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic9.jpg')"><img src="pic9.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic10.jpg')"><img src="pic10.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic11.jpg')"><img src="pic11.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic12.jpg')"><img src="pic12.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic13.jpg')"><img src="pic13.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic14.jpg')"><img src="pic14.jpg"></div>
+                <div class="carousel-item" onclick="zoomImg('pic15.jpg')"><img src="pic15.jpg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="lightbox" onclick="this.style.display='none'">
+        <img id="lightbox-img" src="">
+    </div>
+
+    <!-- Page 3: Important Message -->
+    <div id="letter-page" class="page-view">
+        <button class="back-btn" onclick="closePages()"><i class="fa-solid fa-arrow-left"></i> Home</button>
+        
+        <div class="message-card-3d">
+            <h2>Happiest Birthday Deepa! 🎉✨</h2>
+            <p>Aaj tumhara birthday hai, toh sabse pehle dil se wish karta hoon ki tumhari life me boht saari khushiyan aayein. Tum hamesha aise hi muskuraati raho aur jo bhi tum chaaho wo sab tumhe mile.</p>
+            
+            <div class="gold-divider"></div>
+            
+            <p>Pata hai Deepa, jab hum log sawan ke pehle din alag hue the, tab maine kahin suna tha ki sawan me bichade hue dost shayad kabhi wapas nahi milte... sach boloon toh us waqt boht darr lagta tha mujhe.</p>
+            
+            <p style="margin-top: 15px;">Lekin mujhe boht khushi aur sukoon hai ki humari dosti us darr se jeet gayi, aur aaj hum fir se sath hain. Tumhara wapas meri life me hona mere liye sach me boht special hai.</p>
+            
+            <p style="margin-top: 15px;">Chahe waqt kaisa bhi aaye, bas yahi chahunga ki humari ye dosti hamesha aise hi strong aur pyari rahe.</p>
+            
+            <p style="margin-top: 25px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.5rem; color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.5);">Once again, Happiest Birthday Deepa! 🤍✨</p>
+        </div>
+    </div>
+
+    <!-- Page 4: Cake Celebration -->
+    <div id="cake-page" class="page-view">
+        <button class="back-btn" onclick="closePages()"><i class="fa-solid fa-arrow-left"></i> Home</button>
+        <div style="text-align: center; margin-top: 70px;">
+            <i class="fa-solid fa-cake-candles" style="font-size: 7rem; color: var(--accent); cursor: pointer; filter: drop-shadow(0 0 35px var(--accent));" onclick="confetti()"></i>
+            <h2 style="margin-top: 25px; font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; color: var(--gold);">Tap the Cake to Blow Candles! 🎂✨</h2>
+            <p style="color: #aaa; margin-top: 10px; letter-spacing: 1px;">Make a wish for yourself!</p>
+        </div>
+    </div>
+
+    <script>
+        // Direct Passcode Logic (Pass: 2990)
+        function checkPassword() {
+            const input = document.getElementById('pass-code').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const lockCard = document.getElementById('lock-card');
+
+            if (input === "2990") {
+                errorMsg.style.display = "none";
+                
+                // Play Music
+                const music = document.getElementById('bg-music');
+                music.play().catch(e => console.log("Audio play error:", e));
+
+                // Smooth Unlock Transition
+                const overlay = document.getElementById('lock-overlay');
+                overlay.style.opacity = '0';
+                overlay.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 800);
+
+                confetti({
+                    particleCount: 100,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            } else {
+                errorMsg.style.display = "block";
+                lockCard.classList.add('shake');
+                setTimeout(() => {
+                    lockCard.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        // Enter key support
+        document.getElementById('pass-code').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // Page Navigation Handlers
+        function showPage(id) {
+            document.getElementById(id).style.display = 'block';
+
+            if (id === 'video-page') {
+                const vid = document.getElementById('my-video');
+                vid.play().catch(e => console.log("Auto-play blocked:", e));
+                if (vid.requestFullscreen) {
+                    vid.requestFullscreen().catch(() => {});
+                } else if (vid.webkitRequestFullscreen) {
+                    vid.webkitRequestFullscreen();
+                }
+            }
+        }
+
+        function closeVideoPage() {
+            const vid = document.getElementById('my-video');
+            vid.pause();
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            closePages();
+        }
+
+        function closePages() {
+            document.querySelectorAll('.page-view').forEach(p => p.style.display = 'none');
+        }
+
+        function zoomImg(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        // Live 3D Falling Particles
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        for(let i=0; i<60; i++){
+            particles.push({
+                x: Math.random()*canvas.width,
+                y: Math.random()*canvas.height,
+                size: Math.random()*3+1.5,
+                speedY: Math.random()*0.8+0.4,
+                char: ['🌸','✨','❤‍🩹','⭐','🌹'][Math.floor(Math.random()*5)]
+            });
+        }
+
+        function animate(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p => {
+                ctx.font = p.size * 6 + 'px serif';
+                ctx.fillText(p.char, p.x, p.y);
+                p.y += p.speedY;
+                if(p.y > canvas.height) p.y = -20;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
